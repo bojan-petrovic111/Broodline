@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Hives · Broodline{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Hive board · {{ today }}</p>
+  <h1>What needs opening</h1>
+  <p class="lede">
+    Hives are sorted by urgency: overdue inspections, high mite counts, swarm cells,
+    and queen problems come first.
+  </p>
+  <div class="stats">
+    <div><strong>{{ rows|length }}</strong><span>hives shown</span></div>
+    <div><strong>{{ alert_count }}</strong><span>with alerts</span></div>
+    <div><strong>{{ due_count }}</strong><span>due today or late</span></div>
+  </div>
+</section>
+
+<form class="filters" method="get">
+  <label>
+    Yard
+    <select name="yard">
+      <option value="">All</option>
+      {% for yard in yards %}
+      <option value="{{ yard.pk }}" {% if current_yard == yard.pk|stringformat:"s" %}selected{% endif %}>
+        {{ yard.name }}
+      </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>
+    Status
+    <select name="status">
+      <option value="">All</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="grow">
+    Search
+    <input type="search" name="q" value="{{ q }}" placeholder="Code, yard, notes…" />
+  </label>
+  <label class="check">
+    <input type="checkbox" name="attention" value="1" {% if attention %}checked{% endif %} />
+    Needs attention
+  </label>
+  <button type="submit">Apply</button>
+</form>
+
+<section class="card-grid">
+  {% for row in rows %}
+  <a class="card{% if row.alerts %} card-alert{% endif %}" href="{{ row.hive.get_absolute_url }}">
+    <span class="pill status-{{ row.hive.status }}">{{ row.hive.get_status_display }}</span>
+    <h2>{{ row.hive.code }}</h2>
+    <p>{{ row.hive.yard.name }} · {{ row.hive.boxes }} box{{ row.hive.boxes|pluralize:"es" }}</p>
+    {% if row.due %}<p class="meta">Next due {{ row.due }}</p>{% endif %}
+    <ul class="flags">
+      {% for flag in row.flags %}
+      <li class="flag flag-{{ flag.level }}">{{ flag.message }}</li>
+      {% empty %}
+      <li class="flag flag-ok">{% if row.hive.status == "dead" %}Dead out{% else %}No issues{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </a>
+  {% empty %}
+  <p class="empty">No hives match these filters.</p>
+  {% endfor %}
+</section>
+{% endblock %}

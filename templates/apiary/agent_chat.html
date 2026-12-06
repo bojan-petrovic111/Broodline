@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Agent · Broodline{% endblock %}
+
+{% block content %}
+<section class="chat-panel">
+  <h1>Beekeeping agent</h1>
+  <p class="lede">
+    Ask what to check today, brief a hive, or describe an inspection in plain words. Tool calls update the same
+    SQLite data as the hive board.
+  </p>
+
+  {% if not agent_ready %}
+  <p class="banner warn">
+    Set <code>OPENAI_API_KEY</code> in <code>.env</code> to enable live answers.
+    Tool tests still run offline.
+  </p>
+  {% endif %}
+
+  <div class="chat-history">
+    {% for turn in history %}
+    <div class="bubble bubble-{{ turn.role }}">
+      <span class="role">{{ turn.role }}</span>
+      <p>{{ turn.content }}</p>
+    </div>
+    {% empty %}
+    <p class="empty">Try: “What should I check today?” or “Brief H02.”</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="stack-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="row-actions">
+      <button type="submit">Ask</button>
+    </div>
+  </form>
+
+  <form method="post" action="{% url 'apiary:agent_clear' %}" class="clear-form">
+    {% csrf_token %}
+    <button type="submit" class="ghost">Clear chat</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ hive.code }} · Broodline{% endblock %}
+
+{% block content %}
+<section class="detail-hero">
+  <p class="eyebrow">{{ hive.yard.name }}{% if hive.yard.location %} · {{ hive.yard.location }}{% endif %}</p>
+  <h1>{{ hive.code }}</h1>
+  <p class="lede">
+    <span class="pill status-{{ hive.status }}">{{ hive.get_status_display }}</span>
+    · {{ hive.boxes }} box{{ hive.boxes|pluralize:"es" }}
+    · {% if hive.queen_year %}{{ hive.queen_year }} queen, {{ hive.queen_marked|yesno:"marked,unmarked" }}{% else %}queen age unknown{% endif %}
+    {% if due %}· next inspection {{ due }}{% endif %}
+  </p>
+  {% if flags %}
+  <ul class="flags flags-wide">
+    {% for flag in flags %}
+    <li class="flag flag-{{ flag.level }}">{{ flag.message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if treatment %}
+  <p class="notes">Under treatment: {{ treatment.product }} until {{ treatment.ends_on }}.</p>
+  {% endif %}
+  {% if hive.notes %}<p class="notes">{{ hive.notes }}</p>{% endif %}
+</section>
+
+<div class="split">
+  <section class="panel">
+    <h2>Inspections</h2>
+    <ul class="item-list">
+      {% for i in inspections %}
+      <li>
+        <div>
+          <strong>{{ i.inspected_on }}</strong>
+          <span class="muted">· {{ i.get_temperament_display }}</span>
+          <p class="meta">
+            Queen {{ i.queen_seen|yesno:"seen,not seen" }} · eggs {{ i.eggs_seen|yesno:"yes,no" }}
+            · {{ i.brood_frames }} brood · {{ i.honey_frames }} honey
+            {% if i.queen_cells %}· <strong>{{ i.queen_cells }} queen cell{{ i.queen_cells|pluralize }}</strong>{% endif %}
+            {% if i.mites_per_100 is not None %}· mites {{ i.mites_per_100 }}/100{% endif %}
+          </p>
+          {% if i.notes %}<p class="muted">{{ i.notes }}</p>{% endif %}
+        </div>
+      </li>
+      {% empty %}
+      <li class="empty">No inspections yet.</li>
+      {% endfor %}
+    </ul>
+
+    {% if hive.status != "dead" %}
+    <h3>Log inspection</h3>
+    <form method="post" action="{% url 'apiary:log_inspection' hive.pk %}" class="stack-form">
+      {% csrf_token %}
+      {{ inspection_form.as_p }}
+      <button type="submit">Log inspection</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Treatments</h2>
+    <ul class="item-list">
+      {% for t in treatments %}
+      <li>
+        <div>
+          <strong>{{ t.product }}</strong>
+          {% if t == treatment %}<span class="pill status-active">Running</span>{% endif %}
+          <p class="meta">{{ t.started_on }} → {{ t.ends_on }}</p>
+          {% if t.notes %}<p class="muted">{{ t.notes }}</p>{% endif %}
+        </div>
+      </li>
+      {% empty %}
+      <li class="empty">No treatments recorded.</li>
+      {% endfor %}
+    </ul>
+
+    {% if hive.status != "dead" %}
+    <h3>Start treatment</h3>
+    <form method="post" action="{% url 'apiary:start_treatment' hive.pk %}" class="stack-form">
+      {% csrf_token %}
+      {{ treatment_form.as_p }}
+      <button type="submit">Start treatment</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

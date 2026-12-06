@@ -1,0 +1,7 @@
+django>=5.2,<6
+langchain>=1.0.0
+langchain-openai>=1.0.0
+langgraph>=1.0.0
+python-dotenv>=1.0.0
+pytest>=8.0
+pytest-django>=4.8
